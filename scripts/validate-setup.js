@@ -1,12 +1,11 @@
-const fs = require("node:fs");
-const path = require("node:path");
+import fs from "node:fs";
+import path from "node:path";
 
 const requiredEnvVars = [
-  "OPENAI_API_KEY",
+  "GROQ_API_KEY",
   "DISCORD_GUILD_ID",
   "INFO_ANNOUNCEMENTS_CHANNEL_ID",
   "ACTIVE_TOPICS_CATEGORY_ID",
-  "ARCHIVED_CATEGORY_ID",
 ];
 
 const placeholderPatterns = [

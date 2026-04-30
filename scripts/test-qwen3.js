@@ -1,18 +1,34 @@
 #!/usr/bin/env node
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+require('dotenv').config();
 /**
- * Test access to qwen3-14b-edu-clean on Tailscale node 100.75.219.24
+ * Test access to Groq's OpenAI-compatible chat endpoint.
  * Assumes an OpenAI-compatible API (e.g. Ollama, vLLM, llama.cpp server).
  */
 
-const BASE_URL = process.env.LLM_BASE_URL || "http://100.75.219.24:11434";
-const MODEL = process.env.LLM_MODEL || "qwen3-14b-edu-clean";
+const BASE_URL = process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1";
+const MODEL = process.env.LLM_MODEL || "llama-3.1-8b-instant";
+
+function joinUrl(path) {
+  if (BASE_URL.endsWith("/v1") && path.startsWith("/v1/")) {
+    return `${BASE_URL}${path.slice(3)}`;
+  }
+
+  if (BASE_URL.endsWith("/") && path.startsWith("/")) {
+    return `${BASE_URL.slice(0, -1)}${path}`;
+  }
+
+  return `${BASE_URL}${path}`;
+}
 
 async function jsonFetch(path, options = {}) {
-  const url = `${BASE_URL}${path}`;
+  const url = joinUrl(path);
   console.log(`→ ${options.method || "GET"} ${url}`);
+  const authHeader = process.env.GROQ_API_KEY ? { Authorization: `Bearer ${process.env.GROQ_API_KEY}` } : {};
   const res = await fetch(url, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { "Content-Type": "application/json", ...authHeader, ...options.headers },
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) {

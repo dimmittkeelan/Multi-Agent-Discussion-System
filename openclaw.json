@@ -3,12 +3,6 @@
     "lastTouchedVersion": "2026.3.28",
     "lastTouchedAt": "2026-04-06T07:06:02.967Z"
   },
-  "wizard": {
-    "lastRunAt": "2026-04-06T06:27:50.085Z",
-    "lastRunVersion": "2026.3.28",
-    "lastRunCommand": "configure",
-    "lastRunMode": "local"
-  },
   "auth": {
     "profiles": {
       "openai:default": {
@@ -43,6 +37,32 @@
   "models": {
     "mode": "merge",
     "providers": {
+      "openrouter": {
+  "baseUrl": "https://openrouter.ai/api/v1",
+  "apiKey": "${OPENROUTER_API_KEY}",
+  "api": "openai-completions",
+  "models": [
+    {
+      "id": "mistralai/mistral-7b-instruct:free",
+      "name": "Llama 3.1 8B Free",
+      "contextWindow": 131072,
+      "maxTokens": 8192
+    }
+  ]
+},
+    "openai": {
+  "baseUrl": "https://api.openai.com/v1",
+  "apiKey": "${OPENAI_API_KEY}",
+  "api": "openai-completions",
+  "models": [
+    {
+      "id": "gpt-4o-mini",
+      "name": "GPT-4o Mini",
+      "contextWindow": 128000,
+      "maxTokens": 8192
+    }
+  ]
+},
       "tailscale-ollama": {
         "baseUrl": "http://chucks-mac-studio:11434/v1",
         "apiKey": "ollama-local",
@@ -63,8 +83,8 @@
         "api": "openai-completions",
         "models": [
           {
-            "id": "openai/gpt-oss-120b",
-            "name": "gpt-oss-120b (Groq fallback)"
+            "id": "llama-3.1-8b-instant",
+            "name": "llama-3.1-8b-instant (Groq fallback)"
           }
         ]
       },
@@ -256,11 +276,11 @@
   "agents": {
     "defaults": {
       "model": {
-        "primary": "ollama/qwen3-14b-edu-clean:latest"
+        "primary": "openai/gpt-4o-mini"
       },
       "models": {
-        "ollama/qwen3-14b-edu-clean:latest": {
-          "alias": "ollama"
+        "custom-api-groq-com/llama-3.1-8b-instant": {
+          "alias": "groq"
         }
       },
       "workspace": "./workspace",
@@ -276,29 +296,11 @@
     },
     "list": [
       {
-        "id": "ta",
-        "name": "ta",
-        "workspace": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\workspace\\ta",
-        "agentDir": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\agents\\ta",
-        "model": "ollama/qwen3-14b-edu-strict"
-      },
-      {
-        "id": "instructor",
-        "name": "Instructor Agent",
-        "workspace": "./workspace/instructor",
-        "agentDir": "./agents/instructor",
-        "model": {
-          "primary": "ollama/qwen3-14b-edu-clean:latest"
-        }
-      },
-      {
         "id": "student",
         "name": "student",
-        "workspace": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\workspace\\student",
-        "agentDir": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\agents\\student",
-        "model": {
-          "primary": "ollama/qwen3-14b-edu-clean:latest"
-        }
+        "workspace": "./workspace/student",
+        "agentDir": "./workspace/student",
+        "model": "openai/gpt-4o-mini"
       }
     ]
   },
@@ -319,20 +321,6 @@
     }
   },
   "bindings": [
-    {
-      "agentId": "ta",
-      "match": {
-        "channel": "discord",
-        "accountId": "ta"
-      }
-    },
-    {
-      "agentId": "instructor",
-      "match": {
-        "channel": "discord",
-        "accountId": "instructor"
-      }
-    },
     {
       "agentId": "student",
       "match": {
@@ -359,45 +347,6 @@
         "enabled": true
       },
       "accounts": {
-        "ta": {
-          "token": "${TA_DISCORD_TOKEN}",
-          "groupPolicy": "allowlist",
-          "streaming": "off",
-          "guilds": {
-            "1478915631016448020": {
-              "channels": {
-                "1478915632723398961": {
-                  "allow": true,
-                  "requireMention": true
-                }
-              }
-            }
-          }
-        },
-        "instructor": {
-          "token": "${INSTRUCTOR_DISCORD_TOKEN}",
-          "groupPolicy": "allowlist",
-          "streaming": "off",
-          "guilds": {
-            "1478915631016448020": {
-              "channels": {
-                "1480106512813654036": {
-                  "allow": true,
-                  "requireMention": false
-                },
-                "1478915632723398961": {
-                  "allow": false
-                },
-                "1479995367754960946": {
-                  "allow": false
-                },
-                "1479933418966880318": {
-                  "allow": false
-                }
-              }
-            }
-          }
-        },
         "student": {
           "token": "${STUDENT_DISCORD_TOKEN}",
           "groupPolicy": "allowlist",
@@ -418,21 +367,6 @@
                 },
                 "1479933418966880318": {
                   "allow": false
-                }
-              }
-            }
-          }
-        },
-        "default": {
-          "token": "${TA_DISCORD_TOKEN}",
-          "groupPolicy": "allowlist",
-          "streaming": "off",
-          "guilds": {
-            "1478915631016448020": {
-              "channels": {
-                "1478915632723398961": {
-                  "allow": true,
-                  "requireMention": false
                 }
               }
             }
